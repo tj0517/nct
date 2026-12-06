@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Button from "./Button";
+import { pushDataLayer } from "@/lib/consent";
 
 export interface ContactFormDict {
   heading: string;
@@ -55,6 +56,12 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
       if (!res.ok || !json?.ok) throw new Error("request_failed");
 
       setStatus("success");
+      // For Anthony's GTM conversion tags (2026-12-06): only after the server
+      // confirmed the enquiry was sent. No personal data in the event.
+      pushDataLayer({
+        event: "contact_form_submit",
+        form_page: window.location.pathname,
+      });
       form.reset();
       setConsented(false);
     } catch {

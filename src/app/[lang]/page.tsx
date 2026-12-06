@@ -51,24 +51,27 @@ export default async function Home({
             <TrustBar dict={dict.trustBar} />
           </TrustBarAnimated>
         </div>
-        <div className="w-full mt-8 md:mt-16">
+        <div id="courses" className="w-full mt-8 md:mt-16 scroll-mt-20">
           <WhoWeTeachAnimated>
             <WhoWeTeach dict={dict.whoWeTeach} lang={lang as Locale} polishLive={polishLive} />
           </WhoWeTeachAnimated>
         </div>
         <SectionBgReveal className="w-full">
-          <div id="teachers" className="w-full">
+          {/* Negative margin: the course card above overlaps this section's
+              top by 8rem (WhoWeTeach -mb-32), so a #teachers jump lands with
+              the heading just under the fixed header, not the card's tail. */}
+          <div id="teachers" className="w-full -scroll-mt-12">
             <TeachersAnimated>
               <Teachers dict={dict.teachers} />
             </TeachersAnimated>
           </div>
         </SectionBgReveal>
-        <div id="pricing" className="w-full">
+        <div id="pricing" className="w-full scroll-mt-20">
           <PricingAnimated>
             <Pricing dict={dict.pricing} />
           </PricingAnimated>
         </div>
-        <div className="w-full">
+        <div id="testimonials" className="w-full scroll-mt-20">
           <Testimonials dict={dict.testimonials} />
         </div>
         <div className="max-w-[1440px] mx-auto w-full mt-8 md:mt-16">

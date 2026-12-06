@@ -57,7 +57,8 @@ export const config = {
     // Skip internal paths, static files, images, and common assets.
     // Anything served straight out of `public/` must be listed here, or it is
     // redirected into the locale prefix and 404s — `videos/` was added when
-    // the teacher intro films landed (Anthony 2026-10-11).
-    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|images/|videos/).*)",
+    // the teacher intro films landed (Anthony 2026-10-11). `icon.png` and
+    // `apple-icon.png` are the app/ icon files (the cup, Anthony 2026-12-06).
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.png|apple-icon.png|sitemap.xml|robots.txt|images/|videos/).*)",
   ],
 };

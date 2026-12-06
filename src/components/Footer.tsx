@@ -1,3 +1,4 @@
+import { CookieSettingsLink } from "./CookieBanner";
 import { parseAddress, telHref, type SiteDict } from "@/lib/site";
 
 interface FooterDict {
@@ -117,6 +118,7 @@ export default function Footer({ dict, site }: { dict: FooterDict; site: SiteDic
             <p>
               {dict.bankLabel} {site.bankAccount}
             </p>
+            <CookieSettingsLink />
           </div>
           <div className="flex items-center justify-between gap-4">
             <p>&copy; {new Date().getFullYear()} A Nice Cup of Tea</p>

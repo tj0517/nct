@@ -31,7 +31,8 @@ export async function localeMetadata(
 // image is referenced, independent of which page links to it.
 export const OG_IMAGE_ALT = "A Nice Cup of Tea — English Lessons";
 
-// The tagline drawn on that image, per locale; the alt text follows it.
+// Per-locale tagline used in the image alt text (the images themselves are
+// files since 2026-12-06 — see opengraph-image.tsx).
 export const OG_TAGLINE: Record<Locale, string> = {
   en: "English Lessons in Warsaw",
   pl: "Lekcje angielskiego w Warszawie",

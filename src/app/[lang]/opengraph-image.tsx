@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { hasLocale } from "@/dictionaries";
 import { OG_IMAGE_ALT, OG_TAGLINE } from "@/lib/seo-locale";
@@ -23,6 +25,15 @@ const MUTED_LIGHT = "#E8ECF2";
 
 export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
+
+  // Polish pages: Anthony's own 1200×630 design (Tenniel's Alice, the site's
+  // type and colours), supplied 2026-12-06. Its headline is Polish, so the
+  // English pages keep the generated card below.
+  if (lang === "pl") {
+    const png = await readFile(join(process.cwd(), "src/app/[lang]/og-pl.png"));
+    return new Response(png, { headers: { "Content-Type": contentType } });
+  }
+
   const tagline = OG_TAGLINE[hasLocale(lang) ? lang : "en"];
 
   return new ImageResponse(

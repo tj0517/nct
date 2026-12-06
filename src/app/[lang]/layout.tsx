@@ -4,6 +4,9 @@ import "../globals.css";
 import Header from "@/components/Header";
 import GsapProvider from "@/components/GsapProvider";
 import PhoneFloat from "@/components/PhoneFloat";
+import HashScroll from "@/components/HashScroll";
+import CookieBanner from "@/components/CookieBanner";
+import { GTM_HEAD_SCRIPT, GTM_ID } from "@/lib/consent";
 import ThemeProvider from "@/components/ThemeProvider";
 import { BookingModalProvider } from "@/components/BookingModalContext";
 import { hasLocale } from "@/dictionaries";
@@ -47,8 +50,7 @@ export async function generateMetadata({
   if (!hasLocale(lang)) return {};
   const dict = await getContent(lang as Locale);
   return {
-    // Vercel provides this automatically — no env var or Vercel setting
-    // added here.
+    // https://anicecupoftea.pl in production — see site-url.ts.
     metadataBase: new URL(siteUrl),
     title: dict.meta.title,
     description: dict.meta.description,
@@ -103,6 +105,8 @@ export default async function RootLayout({
         {/* Sets data-theme before first paint so light-theme routes never
             flash navy. Runs synchronously during HTML parsing. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Consent Mode v2 default + Google Tag Manager — see lib/consent.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -111,6 +115,14 @@ export default async function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
         <ThemeProvider>
           <BookingModalProvider bookingDict={dict.booking}>
             <GsapProvider>
@@ -122,6 +134,8 @@ export default async function RootLayout({
               />
               {children}
               <PhoneFloat dict={dict.phoneFloat} />
+              <HashScroll />
+              <CookieBanner />
             </GsapProvider>
           </BookingModalProvider>
         </ThemeProvider>

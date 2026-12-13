@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import Button from "./Button";
 import { pushDataLayer } from "@/lib/consent";
+import { PRIVACY_LINK_LABEL, privacyHref } from "@/lib/privacy-policy";
 
 export interface ContactFormDict {
   heading: string;
@@ -31,6 +33,8 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
   const [consented, setConsented] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [renderedAt] = useState(() => Date.now());
+  // English pages live under /en; everything else is the Polish site.
+  const lang = usePathname()?.startsWith("/en") ? "en" : "pl";
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -72,6 +76,9 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
   return (
     <form
       onSubmit={handleSubmit}
+      // The "sent" note belongs to the enquiry just sent — it goes as soon as
+      // the visitor starts on the next one (Anthony 2026-12-13).
+      onInput={() => setStatus((s) => (s === "success" ? "idle" : s))}
       className="bg-union-blue rounded-bl-[50px] rounded-tr-[50px] md:rounded-bl-[100px] md:rounded-tr-[100px] p-6 md:p-12 flex flex-col gap-4 md:gap-5"
     >
       {/* Honeypot — real visitors never see or fill this; a bot that does gets
@@ -102,6 +109,13 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
         />
         <span className="font-inter text-sm text-union-white/80">{dict.consent}</span>
       </label>
+      {/* Outside the label, so following the link never ticks the box. */}
+      <a
+        href={privacyHref(lang)}
+        className="-mt-2 md:-mt-3 pl-7 font-inter text-xs text-union-white/60 underline underline-offset-2 hover:text-union-white self-start"
+      >
+        {PRIVACY_LINK_LABEL[lang]}
+      </a>
 
       <Button
         variant="filled"

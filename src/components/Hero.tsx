@@ -64,7 +64,7 @@ export default function Hero({ dict }: { dict: HeroDict }) {
           <div className={`relative w-full md:contents ${swap ? "flex items-center gap-[3vw]" : ""}`}>
             <h1
               data-hero-headline
-              className={`${swap ? "shrink-0" : "pr-[min(40vw,300px)]"} md:pr-0 font-fraunces font-bold text-[min(12vw,84px)] md:text-[8vw] leading-none text-main`}
+              className={`${swap ? "shrink-0" : "pr-[min(40vw,300px)]"} md:pr-0 font-fraunces font-bold text-[calc(min(12vw,84px)/var(--text-zoom,1))] md:text-[8vw] leading-none text-main`}
             >
               {/* Phones: every word owns its own line (block) with the King beside
                   it. From md the words flow inline again ("Speak the" / "King's

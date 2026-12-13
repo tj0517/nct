@@ -1,11 +1,16 @@
-// Google Tag Manager + Google Consent Mode v2 (Anthony 2026-12-06).
+// Google Tag Manager + Google Consent Mode v2, *basic* mode (Anthony 2026-12-13;
+// advanced mode since 2026-12-06).
 //
-// Anthony's own GTM container is loaded on every page, both languages. Before
-// it loads, every storage type that needs consent is set to "denied"; the
-// cookie banner (CookieBanner.tsx) updates it to what the visitor chose, and
-// the choice is remembered in localStorage so returning visitors are not
-// asked again. Tags inside the container (GA4, Google Ads, …) are Anthony's
-// to configure — they read the consent state themselves.
+// Anthony's own GTM container is not loaded at all until the visitor allows
+// analytics or marketing cookies in the banner (CookieBanner.tsx) — before
+// that no Google tag runs and nothing is sent. The choice is remembered in
+// localStorage, so on later visits the container loads straight away for those
+// who agreed. Consent Mode signals are still set (default denied, then the
+// stored choice) so the tags inside the container (GA4, Google Ads, …), which
+// are Anthony's to configure, see exactly what was allowed. Withdrawing consent
+// updates the signals to denied, clears Google's cookies, and the container is
+// not loaded again on the next page. The contact form never depends on any of
+// this.
 
 export const GTM_ID = "GTM-MMN5G6PX";
 
@@ -31,11 +36,18 @@ export function consentSignals({ analytics, marketing }: ConsentChoice) {
   };
 }
 
+/** The standard GTM loader, as a statement both the head script and loadGtm() run. */
+const GTM_LOADER = `(function(w,d,s,l,i){if(w.__nctGtm)return;w.__nctGtm=1;w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${GTM_ID}');`;
+
 /**
  * Runs synchronously in <head>, before anything else can push to dataLayer:
- * the Consent Mode default (all denied), any choice stored on an earlier
- * visit, then the standard GTM loader. Order matters — Google requires the
- * default to be set before the container loads.
+ * the Consent Mode default (all denied), then — only for a visitor who allowed
+ * analytics or marketing on an earlier visit — their choice and the GTM loader.
+ * Order matters — Google requires the default to be set before the container loads.
  */
 export const GTM_HEAD_SCRIPT = `
 window.dataLayer = window.dataLayer || [];
@@ -46,28 +58,47 @@ gtag('consent', 'default', {
   ad_personalization: 'denied',
   analytics_storage: 'denied',
   functionality_storage: 'granted',
-  security_storage: 'granted',
-  wait_for_update: 500
+  security_storage: 'granted'
 });
 gtag('set', 'ads_data_redaction', true);
 gtag('set', 'url_passthrough', true);
 try {
   var c = JSON.parse(localStorage.getItem('${CONSENT_STORAGE_KEY}') || 'null');
-  if (c) {
+  if (c && (c.analytics || c.marketing)) {
     gtag('consent', 'update', {
       analytics_storage: c.analytics ? 'granted' : 'denied',
       ad_storage: c.marketing ? 'granted' : 'denied',
       ad_user_data: c.marketing ? 'granted' : 'denied',
       ad_personalization: c.marketing ? 'granted' : 'denied'
     });
+    ${GTM_LOADER}
   }
 } catch (e) {}
-(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${GTM_ID}');
 `;
+
+/** Whether a choice allows the container to load at all. */
+export const allowsTags = (c: ConsentChoice) => c.analytics || c.marketing;
+
+/** Loads the container mid-visit, right after the visitor agrees. Runs once per page. */
+export function loadGtm() {
+  new Function(GTM_LOADER)();
+}
+
+/**
+ * Removes the cookies Google's tags set (_ga, _ga_<id>, _gid, _gcl_*), on this
+ * host and on the parent domain, so withdrawing consent leaves nothing behind.
+ */
+export function clearGoogleCookies() {
+  const host = location.hostname;
+  const domains = ["", host, `.${host}`, `.${host.split(".").slice(-2).join(".")}`];
+  for (const pair of document.cookie.split(";")) {
+    const name = pair.split("=")[0].trim();
+    if (!/^(_ga|_gid|_gat|_gcl_)/.test(name)) continue;
+    for (const domain of domains) {
+      document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
+    }
+  }
+}
 
 type DataLayerWindow = Window & {
   dataLayer?: unknown[];

@@ -1,17 +1,23 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { PRIVACY_LINK_LABEL, privacyHref } from "@/lib/privacy-policy";
 import {
   CONSENT_STORAGE_KEY,
   OPEN_CONSENT_EVENT,
+  allowsTags,
+  clearGoogleCookies,
   consentSignals,
   gtag,
+  loadGtm,
   pushDataLayer,
   type ConsentChoice,
 } from "@/lib/consent";
 
 /*
- * Cookie banner feeding Google Consent Mode v2 (see lib/consent.ts). Shown on
+ * Cookie banner feeding Google Consent Mode v2, basic mode (see lib/consent.ts):
+ * Google Tag Manager is loaded only once the visitor allows analytics or
+ * marketing, and withdrawing clears Google's cookies. Shown on
  * the first visit until the visitor chooses; "Cookie settings" in the footer
  * opens it again so consent can be withdrawn at any time. "Reject" sits next
  * to "Accept" with equal weight, as the Polish DPA (UODO) expects.
@@ -77,17 +83,8 @@ function subscribeStored(cb: () => void) {
   };
 }
 
-/** The served language, from <html lang> — "en" during server rendering. */
-function useLang(): "pl" | "en" {
-  return useSyncExternalStore(
-    () => () => {},
-    () => (document.documentElement.lang === "pl" ? "pl" : "en"),
-    () => "en"
-  );
-}
-
-export default function CookieBanner() {
-  const lang = useLang();
+/** `lang` is the served language, from the server — never a flash of English. */
+export default function CookieBanner({ lang }: { lang: "pl" | "en" }) {
   // "pending" on the server and in the first client render, so the banner
   // never flashes for a visitor who already chose; null = not chosen yet.
   const storedRaw = useSyncExternalStore(subscribeStored, readStoredRaw, () => "pending");
@@ -115,6 +112,13 @@ export default function CookieBanner() {
     }
     gtag("consent", "update", consentSignals(next));
     pushDataLayer({ event: "consent_update", consent_analytics: next.analytics, consent_marketing: next.marketing });
+    if (allowsTags(next)) {
+      loadGtm();
+    } else {
+      // Tags already loaded on this page now see "denied"; the container is
+      // not loaded again on the next one.
+      clearGoogleCookies();
+    }
     window.dispatchEvent(new Event(SAVED_EVENT));
     setChoice(next);
     setReopened(false);
@@ -137,7 +141,12 @@ export default function CookieBanner() {
       <p id="cookie-banner-title" className="font-fraunces font-bold text-lg md:text-xl">
         {t.title}
       </p>
-      <p className="font-inter text-sm text-union-white/80 leading-relaxed">{t.body}</p>
+      <p className="font-inter text-sm text-union-white/80 leading-relaxed">
+        {t.body}{" "}
+        <a href={privacyHref(lang)} className="underline underline-offset-2 hover:text-union-white">
+          {PRIVACY_LINK_LABEL[lang]}
+        </a>
+      </p>
 
       {detailed && (
         <div className="flex flex-col gap-3 font-inter text-sm">
@@ -209,9 +218,10 @@ export default function CookieBanner() {
   );
 }
 
-/** Footer link that reopens the banner, so consent can be changed or withdrawn. */
-export function CookieSettingsLink() {
-  const lang = useLang();
+/** Footer link that reopens the banner, so consent can be changed or withdrawn.
+    The language comes from the page (server-rendered) rather than <html lang>,
+    so the Polish label is in the HTML from the first paint (Anthony 2026-12-13). */
+export function CookieSettingsLink({ lang }: { lang: "pl" | "en" }) {
   return (
     <button
       type="button"

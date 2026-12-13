@@ -58,7 +58,7 @@ export default async function ChildrenPage({
         </div>
 
         <AnimatedSection direction="up" className="w-full">
-          <CourseTestimonial dict={d.testimonial} />
+          <CourseTestimonial dict={d.testimonial} lang={lang as Locale} />
         </AnimatedSection>
 
         <AnimatedSection direction="up" className="w-full">
@@ -71,7 +71,7 @@ export default async function ChildrenPage({
       </main>
 
       <AnimatedSection direction="up" delay={0.1}>
-        <Footer dict={dict.footer} site={dict.site} />
+        <Footer dict={dict.footer} site={dict.site} lang={lang as Locale} />
       </AnimatedSection>
     </>
   );

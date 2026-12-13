@@ -7,6 +7,8 @@ export const LIGHT_THEME_ROUTES = [
   "/maths",
   "/university",
   "/business",
+  // Long-form legal text reads best on the white ground too (Anthony 2026-12-13).
+  "/privacy-policy",
 ] as const;
 
 export type SiteTheme = "blue" | "light";

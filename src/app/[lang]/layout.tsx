@@ -6,7 +6,7 @@ import GsapProvider from "@/components/GsapProvider";
 import PhoneFloat from "@/components/PhoneFloat";
 import HashScroll from "@/components/HashScroll";
 import CookieBanner from "@/components/CookieBanner";
-import { GTM_HEAD_SCRIPT, GTM_ID } from "@/lib/consent";
+import { GTM_HEAD_SCRIPT } from "@/lib/consent";
 import ThemeProvider from "@/components/ThemeProvider";
 import { BookingModalProvider } from "@/components/BookingModalContext";
 import { hasLocale } from "@/dictionaries";
@@ -15,9 +15,10 @@ import { parseAddress } from "@/lib/site";
 import type { Locale } from "@/dictionaries";
 import { notFound } from "next/navigation";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { TEXT_ZOOM_SCRIPT } from "@/lib/text-zoom";
 import { servedLocale } from "@/lib/locale-content";
 import { getPolishLive } from "@/lib/polish-live";
-import { localeMetadata, socialMetadata } from "@/lib/seo-locale";
+import { localeMetadata, publicPath, socialMetadata } from "@/lib/seo-locale";
 import { siteUrl } from "@/lib/site-url";
 
 const fraunces = Fraunces({
@@ -82,7 +83,7 @@ export default async function RootLayout({
     "@type": ["EducationalOrganization", "LocalBusiness"],
     name: "A Nice Cup of Tea",
     description: dict.meta.description,
-    url: `${siteUrl}/${servedLocale(lang, polishLive)}`,
+    url: `${siteUrl}${publicPath(servedLocale(lang, polishLive) as Locale, "", polishLive)}`,
     telephone: dict.site.phone,
     email: dict.site.email,
     address: {
@@ -105,7 +106,11 @@ export default async function RootLayout({
         {/* Sets data-theme before first paint so light-theme routes never
             flash navy. Runs synchronously during HTML parsing. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        {/* Consent Mode v2 default + Google Tag Manager — see lib/consent.ts. */}
+        {/* Undoes Android in-app browsers' text scaling for the wordmark and
+            hero headline only — see lib/text-zoom.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: TEXT_ZOOM_SCRIPT }} />
+        {/* Consent Mode v2 default; Google Tag Manager only after consent
+            (basic mode, no <noscript> fallback) — see lib/consent.ts. */}
         <script dangerouslySetInnerHTML={{ __html: GTM_HEAD_SCRIPT }} />
         <script
           type="application/ld+json"
@@ -115,14 +120,6 @@ export default async function RootLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
         <ThemeProvider>
           <BookingModalProvider bookingDict={dict.booking}>
             <GsapProvider>
@@ -135,7 +132,7 @@ export default async function RootLayout({
               {children}
               <PhoneFloat dict={dict.phoneFloat} />
               <HashScroll />
-              <CookieBanner />
+              <CookieBanner lang={servedLocale(lang, polishLive) as Locale} />
             </GsapProvider>
           </BookingModalProvider>
         </ThemeProvider>

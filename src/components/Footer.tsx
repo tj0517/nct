@@ -1,5 +1,7 @@
 import { CookieSettingsLink } from "./CookieBanner";
 import { parseAddress, telHref, type SiteDict } from "@/lib/site";
+import type { Locale } from "@/dictionaries";
+import { PRIVACY_LINK_LABEL, privacyHref } from "@/lib/privacy-policy";
 
 interface FooterDict {
   phoneLabel: string;
@@ -13,7 +15,15 @@ interface FooterDict {
   city: string;
 }
 
-export default function Footer({ dict, site }: { dict: FooterDict; site: SiteDict }) {
+export default function Footer({
+  dict,
+  site,
+  lang,
+}: {
+  dict: FooterDict;
+  site: SiteDict;
+  lang: Locale;
+}) {
   const address = parseAddress(site.address);
   const { street } = address;
   const rest =
@@ -118,7 +128,10 @@ export default function Footer({ dict, site }: { dict: FooterDict; site: SiteDic
             <p>
               {dict.bankLabel} {site.bankAccount}
             </p>
-            <CookieSettingsLink />
+            <a href={privacyHref(lang)} className="underline underline-offset-2 hover:text-union-blue">
+              {PRIVACY_LINK_LABEL[lang]}
+            </a>
+            <CookieSettingsLink lang={lang} />
           </div>
           <div className="flex items-center justify-between gap-4">
             <p>&copy; {new Date().getFullYear()} A Nice Cup of Tea</p>

@@ -7,6 +7,8 @@ interface AboutDict {
   cta: string;
   /** Sanity CDN URL, or the bundled /images/founder.jpg until one is uploaded. */
   image: string;
+  /** CSS object-position from the focal point set in Sanity ("50% 0%" = top). */
+  imagePosition: string;
   imageAlt: string;
   /** Anthony's film. Empty means the CTA is not rendered at all. */
   videoUrl: string;
@@ -40,7 +42,8 @@ export default function About({ dict }: { dict: AboutDict }) {
           alt={dict.imageAlt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover object-top"
+          className="object-cover"
+          style={{ objectPosition: dict.imagePosition }}
         />
       </div>
 

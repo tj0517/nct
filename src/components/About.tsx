@@ -5,6 +5,8 @@ interface AboutDict {
   heading: string;
   body: string;
   cta: string;
+  /** Sanity CDN URL, or the bundled /images/founder.jpg until one is uploaded. */
+  image: string;
   imageAlt: string;
   /** Anthony's film. Empty means the CTA is not rendered at all. */
   videoUrl: string;
@@ -34,7 +36,7 @@ export default function About({ dict }: { dict: AboutDict }) {
       {/* Founder image */}
       <div className="relative w-full md:w-1/2 aspect-[5/4] rounded-bl-[50px] rounded-tr-[50px] overflow-hidden flex-shrink-0 bg-second-bg">
         <Image
-          src="/images/founder.jpg"
+          src={dict.image}
           alt={dict.imageAlt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"

@@ -90,6 +90,7 @@ type HomepageDoc = {
     heading?: Localized;
     body?: Localized;
     cta?: Localized;
+    image?: Img;
     imageAlt?: Localized;
     /** Plain URL, not translated. */
     videoUrl?: string;
@@ -224,6 +225,9 @@ function mapCoursePage(
    resolution — roughly 2x the largest rendered size, as before. */
 const TEACHER_IMAGE_WIDTH = 256;
 const TESTIMONIAL_IMAGE_WIDTH = 192;
+/* The About photo spans half the page on desktop and the full width on
+   phones, so it needs a much larger source than the portraits above. */
+const ABOUT_IMAGE_WIDTH = 1600;
 
 /* ── main ── */
 
@@ -319,6 +323,7 @@ export async function getContent(locale: Locale): Promise<Dictionary> {
       heading: t(about?.heading, locale, fb.about.heading),
       body: t(about?.body, locale, fb.about.body),
       cta: t(about?.cta, locale, fb.about.cta),
+      image: imageUrl(about?.image, ABOUT_IMAGE_WIDTH) ?? fb.about.image,
       imageAlt: t(about?.imageAlt, locale, fb.about.imageAlt),
       videoUrl: s(about?.videoUrl, fb.about.videoUrl),
       closeVideo: fb.about.closeVideo,

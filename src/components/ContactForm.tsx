@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import Button from "./Button";
-import { pushDataLayer } from "@/lib/consent";
-import { PRIVACY_LINK_LABEL, privacyHref } from "@/lib/privacy-policy";
+import { trackEvent } from "@/lib/consent";
+import { FORM_PRIVACY_NOTE, privacyHref } from "@/lib/privacy-policy";
 
 export interface ContactFormDict {
   heading: string;
@@ -12,7 +12,6 @@ export interface ContactFormDict {
   emailPlaceholder: string;
   phonePlaceholder: string;
   messagePlaceholder: string;
-  consent: string;
   submitCta: string;
   sendingCta: string;
   successMessage: string;
@@ -30,7 +29,6 @@ const inputClasses =
 /* The enquiry form card — always a Union Blue card with white fields, so it
    reads identically on the navy homepage and the white course pages. */
 export default function ContactForm({ dict }: { dict: ContactFormDict }) {
-  const [consented, setConsented] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [renderedAt] = useState(() => Date.now());
   // English pages live under /en; everything else is the Polish site.
@@ -51,7 +49,6 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
           email: data.get("email"),
           phone: data.get("phone"),
           message: data.get("message"),
-          consent: consented,
           company: data.get("company"),
           startedAt: renderedAt,
         }),
@@ -61,13 +58,13 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
 
       setStatus("success");
       // For Anthony's GTM conversion tags (2026-12-06): only after the server
-      // confirmed the enquiry was sent. No personal data in the event.
-      pushDataLayer({
+      // confirmed the enquiry was sent, and only with consent (trackEvent).
+      // No personal data in the event.
+      trackEvent({
         event: "contact_form_submit",
         form_page: window.location.pathname,
       });
       form.reset();
-      setConsented(false);
     } catch {
       setStatus("error");
     }
@@ -100,27 +97,23 @@ export default function ContactForm({ dict }: { dict: ContactFormDict }) {
         className={`${inputClasses} resize-none`}
       />
 
-      <label className="flex items-start gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={consented}
-          onChange={(e) => setConsented(e.target.checked)}
-          className="accent-accent w-4 h-4 mt-0.5 shrink-0"
-        />
-        <span className="font-inter text-sm text-union-white/80">{dict.consent}</span>
-      </label>
-      {/* Outside the label, so following the link never ticks the box. */}
-      <a
-        href={privacyHref(lang)}
-        className="-mt-2 md:-mt-3 pl-7 font-inter text-xs text-union-white/60 underline underline-offset-2 hover:text-union-white self-start"
-      >
-        {PRIVACY_LINK_LABEL[lang]}
-      </a>
+      {/* No consent box — the enquiry is handled to answer it, not on consent
+          (Anthony 2026-12-14); a short note points to the policy instead. */}
+      <p className="font-inter text-xs text-union-white/60">
+        {FORM_PRIVACY_NOTE[lang].before}
+        <a
+          href={privacyHref(lang)}
+          className="underline underline-offset-2 hover:text-union-white"
+        >
+          {FORM_PRIVACY_NOTE[lang].link}
+        </a>
+        {FORM_PRIVACY_NOTE[lang].after}
+      </p>
 
       <Button
         variant="filled"
         className="!w-full !h-auto !py-4 !font-normal mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
-        disabled={!consented || status === "sending"}
+        disabled={status === "sending"}
       >
         {status === "sending" ? dict.sendingCta : dict.submitCta}
       </Button>

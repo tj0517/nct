@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { PRIVACY_LINK_LABEL, privacyHref } from "@/lib/privacy-policy";
 import {
+  CONSENT_SAVED_EVENT,
   CONSENT_STORAGE_KEY,
   OPEN_CONSENT_EVENT,
   allowsTags,
@@ -38,7 +39,7 @@ const COPY = {
     analytics: "Analityczne",
     analyticsNote: "statystyki odwiedzin",
     marketing: "Marketingowe",
-    marketingNote: "pomiar i dopasowanie reklam Google",
+    marketingNote: "pomiar i dopasowanie reklam Google, mapa Google",
   },
   en: {
     title: "Cookies",
@@ -52,11 +53,9 @@ const COPY = {
     analytics: "Analytics",
     analyticsNote: "visit statistics",
     marketing: "Marketing",
-    marketingNote: "Google ads measurement and personalisation",
+    marketingNote: "Google ads measurement and personalisation, Google map",
   },
 } as const;
-
-const SAVED_EVENT = "nct:consent-saved";
 
 function readStoredRaw(): string | null {
   try {
@@ -76,10 +75,10 @@ function parse(raw: string | null): ConsentChoice | null {
 
 function subscribeStored(cb: () => void) {
   window.addEventListener("storage", cb);
-  window.addEventListener(SAVED_EVENT, cb);
+  window.addEventListener(CONSENT_SAVED_EVENT, cb);
   return () => {
     window.removeEventListener("storage", cb);
-    window.removeEventListener(SAVED_EVENT, cb);
+    window.removeEventListener(CONSENT_SAVED_EVENT, cb);
   };
 }
 
@@ -119,7 +118,7 @@ export default function CookieBanner({ lang }: { lang: "pl" | "en" }) {
       // not loaded again on the next one.
       clearGoogleCookies();
     }
-    window.dispatchEvent(new Event(SAVED_EVENT));
+    window.dispatchEvent(new Event(CONSENT_SAVED_EVENT));
     setChoice(next);
     setReopened(false);
     setDetailed(false);

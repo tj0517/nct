@@ -20,6 +20,9 @@ export const CONSENT_STORAGE_KEY = "nct-consent-v1";
 /** Fired on window to reopen the banner from the footer's "Cookie settings" link. */
 export const OPEN_CONSENT_EVENT = "nct:open-cookie-settings";
 
+/** Fired on window after the banner saves a choice, so the page can react (map, tracking). */
+export const CONSENT_SAVED_EVENT = "nct:consent-saved";
+
 export interface ConsentChoice {
   analytics: boolean;
   marketing: boolean;
@@ -79,6 +82,15 @@ try {
 /** Whether a choice allows the container to load at all. */
 export const allowsTags = (c: ConsentChoice) => c.analytics || c.marketing;
 
+/** The stored choice, or null when the visitor has not chosen (or storage is blocked). */
+export function readConsent(): ConsentChoice | null {
+  try {
+    return JSON.parse(localStorage.getItem(CONSENT_STORAGE_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
 /** Loads the container mid-visit, right after the visitor agrees. Runs once per page. */
 export function loadGtm() {
   new Function(GTM_LOADER)();
@@ -118,4 +130,15 @@ export function pushDataLayer(entry: Record<string, unknown>) {
   const w = window as DataLayerWindow;
   w.dataLayer = w.dataLayer || [];
   w.dataLayer.push(entry);
+}
+
+/**
+ * Pushes a tracking event (form sent, contact link clicked) only for a visitor
+ * who allowed analytics or marketing. Without that check an event from before
+ * the choice would wait in dataLayer and be sent the moment GTM loads after a
+ * later "Accept" (Anthony 2026-12-14: tracking only after consent).
+ */
+export function trackEvent(entry: Record<string, unknown>) {
+  const choice = readConsent();
+  if (choice && allowsTags(choice)) pushDataLayer(entry);
 }

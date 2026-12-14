@@ -5,7 +5,12 @@ import { hasLocale } from "@/dictionaries";
 import { getContent } from "@/lib/get-content";
 import type { Locale } from "@/dictionaries";
 import { localeMetadata } from "@/lib/seo-locale";
-import { PRIVACY_PATH, PRIVACY_POLICY } from "@/lib/privacy-policy";
+import {
+  PRIVACY_PATH,
+  PRIVACY_POLICY,
+  PRIVACY_UPDATED,
+  PRIVACY_UPDATED_LABEL,
+} from "@/lib/privacy-policy";
 import Footer from "@/components/Footer";
 
 export async function generateMetadata({
@@ -66,6 +71,18 @@ export default async function PrivacyPolicyPage({
           <h1 className="font-fraunces font-bold text-[clamp(32px,5vw,56px)] leading-tight text-main">
             {policy.title}
           </h1>
+          <p className="-mt-4 md:-mt-6 font-inter text-sm text-main/60">
+            {PRIVACY_UPDATED_LABEL[lang]}:{" "}
+            <time dateTime={PRIVACY_UPDATED}>
+              {new Intl.DateTimeFormat(lang === "pl" ? "pl-PL" : "en-GB", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              }).format(new Date(PRIVACY_UPDATED))}
+              {lang === "pl" ? " r." : ""}
+            </time>
+          </p>
           {policy.sections.map((section) => (
             <section key={section.heading} className="flex flex-col gap-4">
               <h2 className="font-fraunces font-bold text-xl md:text-2xl text-main">

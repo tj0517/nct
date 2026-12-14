@@ -6,6 +6,7 @@ import GsapProvider from "@/components/GsapProvider";
 import PhoneFloat from "@/components/PhoneFloat";
 import HashScroll from "@/components/HashScroll";
 import CookieBanner from "@/components/CookieBanner";
+import ContactLinkTracking from "@/components/ContactLinkTracking";
 import { GTM_HEAD_SCRIPT } from "@/lib/consent";
 import ThemeProvider from "@/components/ThemeProvider";
 import { BookingModalProvider } from "@/components/BookingModalContext";
@@ -133,6 +134,7 @@ export default async function RootLayout({
               <PhoneFloat dict={dict.phoneFloat} />
               <HashScroll />
               <CookieBanner lang={servedLocale(lang, polishLive) as Locale} />
+              <ContactLinkTracking />
             </GsapProvider>
           </BookingModalProvider>
         </ThemeProvider>

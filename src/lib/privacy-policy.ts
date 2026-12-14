@@ -14,6 +14,17 @@ export interface PolicyDoc {
   sections: { heading: string; paragraphs: string[] }[];
 }
 
+/**
+ * "Last updated" under the title, in both languages — the date the current
+ * text went live (Anthony 2026-12-14). Change it whenever the text changes.
+ */
+export const PRIVACY_UPDATED = "2026-12-15";
+
+export const PRIVACY_UPDATED_LABEL: Record<Locale, string> = {
+  pl: "Ostatnia aktualizacja",
+  en: "Last updated",
+};
+
 /** Same slug in both languages, like the course pages ("/business", "/en/business"). */
 export const PRIVACY_PATH = "/privacy-policy";
 
@@ -27,6 +38,20 @@ export const privacyHref = (lang: Locale) => (lang === "en" ? `/en${PRIVACY_PATH
 export const PRIVACY_LINK_LABEL: Record<Locale, string> = {
   pl: "Polityka prywatności",
   en: "Privacy policy",
+};
+
+/** The note under the contact form, in place of the consent box; `link` is the linked words. */
+export const FORM_PRIVACY_NOTE: Record<Locale, { before: string; link: string; after: string }> = {
+  pl: {
+    before: "Dane z formularza wykorzystamy, aby odpowiedzieć na Twoje zapytanie. Więcej w ",
+    link: "polityce prywatności",
+    after: ".",
+  },
+  en: {
+    before: "We use the details you send to reply to your enquiry. See our ",
+    link: "privacy policy",
+    after: ".",
+  },
 };
 
 export const PRIVACY_POLICY: Record<Locale, PolicyDoc> = {

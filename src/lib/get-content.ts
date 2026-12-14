@@ -401,7 +401,6 @@ export async function getContent(locale: Locale): Promise<Dictionary> {
       emailPlaceholder: t(contact?.emailPlaceholder, locale, fb.contactForm.emailPlaceholder),
       phonePlaceholder: t(contact?.phonePlaceholder, locale, fb.contactForm.phonePlaceholder),
       messagePlaceholder: t(contact?.messagePlaceholder, locale, fb.contactForm.messagePlaceholder),
-      consent: t(contact?.consent, locale, fb.contactForm.consent),
       submitCta: t(contact?.submitCta, locale, fb.contactForm.submitCta),
       sendingCta: t(contact?.sendingCta, locale, fb.contactForm.sendingCta),
       successMessage: t(contact?.successMessage, locale, fb.contactForm.successMessage),

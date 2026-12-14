@@ -2,7 +2,7 @@ import type { Locale } from "@/dictionaries";
 
 /**
  * Privacy and cookie policy, Polish and English — Anthony's text (document
- * "NCT — Privacy and cookie policy — PL + EN", 2026-12-13), word for word.
+ * "NCT — Privacy and cookie policy — PL + EN", 2026-12-13, map paragraph 2026-12-14), word for word.
  * Kept in code rather than Sanity, like the cookie banner: it is legal text he
  * signs off, not marketing copy. Change it here, in both languages at once.
  *
@@ -76,7 +76,8 @@ export const PRIVACY_POLICY: Record<Locale, PolicyDoc> = {
         "heading": "Pliki cookies i reklamy",
         "paragraphs": [
           "Niezbędne pliki cookies i podobne technologie umożliwiają działanie strony oraz zapamiętanie Twoich ustawień prywatności. Opcjonalne technologie analityczne i marketingowe są wyłączone, dopóki nie wyrazisz zgody (art. 6 ust. 1 lit. a RODO). Korzystamy z Google Ads, aby mierzyć skuteczność naszych reklam, w tym wysłania formularza kontaktowego i kliknięcia linków kontaktowych.",
-          "Możesz zaakceptować lub odrzucić opcjonalne pliki cookies oraz w dowolnym momencie zmienić swój wybór, korzystając z opcji „Ustawienia cookies” w stopce strony. Odrzucenie opcjonalnych plików cookies nie uniemożliwia kontaktu z nami. Informacje o tym, jak Google wykorzystuje dane: https://policies.google.com/technologies/partner-sites?hl=pl."
+          "Możesz zaakceptować lub odrzucić opcjonalne pliki cookies oraz w dowolnym momencie zmienić swój wybór, korzystając z opcji „Ustawienia cookies” w stopce strony. Odrzucenie opcjonalnych plików cookies nie uniemożliwia kontaktu z nami. Informacje o tym, jak Google wykorzystuje dane: https://policies.google.com/technologies/partner-sites?hl=pl.",
+          "Na naszej stronie znajduje się osadzona mapa Google, która ułatwia dotarcie do naszej siedziby. Mapa ładuje się dopiero po wyrażeniu odpowiedniej zgody w ustawieniach cookies. Po jej załadowaniu Google może otrzymać informacje techniczne, w tym Twój adres IP. Zobacz politykę prywatności Google: https://policies.google.com/privacy?hl=pl."
         ]
       },
       {
@@ -114,7 +115,8 @@ export const PRIVACY_POLICY: Record<Locale, PolicyDoc> = {
         "heading": "Cookies and advertising",
         "paragraphs": [
           "Essential cookies and similar technologies enable the website to function and remember your privacy choices. Optional analytics and marketing technologies are disabled unless you consent (Article 6(1)(a) GDPR). We use Google Ads to measure the effectiveness of our advertising, including contact-form submissions and clicks on contact links.",
-          "You can accept or reject optional cookies, or change your choices at any time using the cookie settings in the footer. Rejecting optional cookies does not prevent you from contacting us. See how Google uses data: https://policies.google.com/technologies/partner-sites?hl=en."
+          "You can accept or reject optional cookies, or change your choices at any time using the cookie settings in the footer. Rejecting optional cookies does not prevent you from contacting us. See how Google uses data: https://policies.google.com/technologies/partner-sites?hl=en.",
+          "Our website includes an embedded Google map to help you locate our premises. The map loads only after you give the relevant consent through our cookie settings. When it loads, Google may receive technical information, including your IP address. See Google's privacy policy: https://policies.google.com/privacy."
         ]
       },
       {

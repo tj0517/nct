@@ -5,7 +5,7 @@ interface AboutDict {
   heading: string;
   body: string;
   cta: string;
-  /** Sanity CDN URL, or the bundled /images/founder.jpg until one is uploaded. */
+  /** Sanity CDN URL, or the bundled /images/founder-2026-12.jpg until one is uploaded. */
   image: string;
   /** CSS object-position from the focal point set in Sanity ("50% 0%" = top). */
   imagePosition: string;

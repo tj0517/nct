@@ -70,7 +70,7 @@ export default async function FAQPage({
         </AnimatedSection>
       </SectionBgReveal>
       <AnimatedSection direction="up" delay={0.1}>
-        <Footer dict={dict.footer} site={dict.site} />
+        <Footer dict={dict.footer} site={dict.site} lang={lang as Locale} />
       </AnimatedSection>
     </>
   );

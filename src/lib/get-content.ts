@@ -90,6 +90,7 @@ type HomepageDoc = {
     heading?: Localized;
     body?: Localized;
     cta?: Localized;
+    image?: Img;
     imageAlt?: Localized;
     /** Plain URL, not translated. */
     videoUrl?: string;
@@ -224,6 +225,9 @@ function mapCoursePage(
    resolution — roughly 2x the largest rendered size, as before. */
 const TEACHER_IMAGE_WIDTH = 256;
 const TESTIMONIAL_IMAGE_WIDTH = 192;
+/* The About photo spans half the page on desktop and the full width on
+   phones, so it needs a much larger source than the portraits above. */
+const ABOUT_IMAGE_WIDTH = 1600;
 
 /* ── main ── */
 
@@ -262,6 +266,7 @@ export async function getContent(locale: Locale): Promise<Dictionary> {
 
   const hero = home?.hero;
   const about = home?.about;
+  const aboutHotspot = (about?.image as { hotspot?: { x?: number; y?: number } } | null | undefined)?.hotspot;
   const pricing = home?.pricing;
   const booking = forms?.bookingModal;
   const contact = forms?.contactForm;
@@ -319,6 +324,12 @@ export async function getContent(locale: Locale): Promise<Dictionary> {
       heading: t(about?.heading, locale, fb.about.heading),
       body: t(about?.body, locale, fb.about.body),
       cta: t(about?.cta, locale, fb.about.cta),
+      image: imageUrl(about?.image, ABOUT_IMAGE_WIDTH) ?? fb.about.image,
+      // The focal point picked in Sanity becomes the CSS crop; without one the
+      // photo stays anchored to the top, as before.
+      imagePosition: aboutHotspot
+        ? `${Math.round((aboutHotspot.x ?? 0.5) * 100)}% ${Math.round((aboutHotspot.y ?? 0) * 100)}%`
+        : fb.about.imagePosition,
       imageAlt: t(about?.imageAlt, locale, fb.about.imageAlt),
       videoUrl: s(about?.videoUrl, fb.about.videoUrl),
       closeVideo: fb.about.closeVideo,
@@ -396,7 +407,6 @@ export async function getContent(locale: Locale): Promise<Dictionary> {
       emailPlaceholder: t(contact?.emailPlaceholder, locale, fb.contactForm.emailPlaceholder),
       phonePlaceholder: t(contact?.phonePlaceholder, locale, fb.contactForm.phonePlaceholder),
       messagePlaceholder: t(contact?.messagePlaceholder, locale, fb.contactForm.messagePlaceholder),
-      consent: t(contact?.consent, locale, fb.contactForm.consent),
       submitCta: t(contact?.submitCta, locale, fb.contactForm.submitCta),
       sendingCta: t(contact?.sendingCta, locale, fb.contactForm.sendingCta),
       successMessage: t(contact?.successMessage, locale, fb.contactForm.successMessage),

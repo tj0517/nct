@@ -99,9 +99,12 @@ export default function Header({
     <>
       <header className="fixed top-0 left-0 right-0 z-40 bg-main-bg/70 backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto px-3 min-[400px]:px-5 md:px-16 py-4 flex items-center justify-between gap-2">
+          {/* The name is never cut short: held at its designed size under
+              Android text scaling (lib/text-zoom.ts), and on the narrowest
+              screens it may take two lines rather than end in "…". */}
           <a
             href={localePath("/", lang, polishLive)}
-            className="font-cormorant-garamond font-semibold text-[15px] min-[400px]:text-base sm:text-xl lg:text-2xl text-main tracking-tight whitespace-nowrap shrink min-w-0 overflow-hidden text-ellipsis"
+            className="font-cormorant-garamond font-semibold text-[calc(15px/var(--text-zoom,1))] min-[400px]:text-[calc(16px/var(--text-zoom,1))] sm:text-xl lg:text-2xl text-main tracking-tight leading-tight shrink min-w-0"
           >
             A Nice Cup of Tea
           </a>

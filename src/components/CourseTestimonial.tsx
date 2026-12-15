@@ -1,4 +1,6 @@
 import Image from "next/image";
+import type { Locale } from "@/dictionaries";
+import { formatQuote } from "@/lib/quote";
 
 export interface CourseTestimonialDict {
   quote: string;
@@ -13,7 +15,13 @@ export interface CourseTestimonialDict {
 
 /* Single, full-width pull quote with a black-and-white portrait — the
    "why trust us" beat of a course landing page. */
-export default function CourseTestimonial({ dict }: { dict: CourseTestimonialDict }) {
+export default function CourseTestimonial({
+  dict,
+  lang,
+}: {
+  dict: CourseTestimonialDict;
+  lang: Locale;
+}) {
   return (
     <section className="w-full pt-6 md:pt-8 pb-16 md:pb-28">
       <div className="max-w-[1440px] mx-auto px-5 md:px-16 grid grid-cols-1 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)] gap-10 md:gap-20 items-center">
@@ -45,7 +53,7 @@ export default function CourseTestimonial({ dict }: { dict: CourseTestimonialDic
         <figure className="flex flex-col gap-8 md:gap-10">
           <blockquote>
             <p className="font-fraunces font-normal text-[clamp(24px,3.1vw,46px)] leading-[1.25] text-main [hanging-punctuation:first]">
-              &ldquo;{dict.quote}&rdquo;
+              {formatQuote(dict.quote, lang)}
             </p>
           </blockquote>
           <figcaption className="flex items-center gap-4">

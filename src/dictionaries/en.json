@@ -69,6 +69,8 @@
     "heading": "About Us",
     "body": "Anthony began teaching English to Tibetan monks in Darjeeling, India. After reading History at Balliol College, Oxford, he moved to Warsaw. In 2012, he founded A Nice Cup of Tea. He drinks Lapsang Souchong.",
     "cta": "Meet Anthony",
+    "image": "/images/founder-2026-12.jpg",
+    "imagePosition": "50% 0%",
     "imageAlt": "Anthony — Founder of A Nice Cup of Tea",
     "closeVideo": "Close video",
     "videoUrl": ""
@@ -186,7 +188,6 @@
     "emailPlaceholder": "Email",
     "phonePlaceholder": "Phone number (optional)",
     "messagePlaceholder": "How can we help you? (optional)",
-    "consent": "I agree to be contacted by A Nice Cup of Tea.",
     "submitCta": "Send form",
     "sendingCta": "Sending...",
     "successMessage": "Thanks! We've received your message and will be in touch within 24 hours.",

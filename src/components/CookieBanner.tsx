@@ -1,17 +1,26 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { PRIVACY_LINK_LABEL, privacyHref } from "@/lib/privacy-policy";
 import {
+  CONSENT_SAVED_EVENT,
   CONSENT_STORAGE_KEY,
   OPEN_CONSENT_EVENT,
+  allowsTags,
+  clearGoogleCookies,
   consentSignals,
   gtag,
+  gtmLoaded,
+  loadGtm,
+  readConsent,
   pushDataLayer,
   type ConsentChoice,
 } from "@/lib/consent";
 
 /*
- * Cookie banner feeding Google Consent Mode v2 (see lib/consent.ts). Shown on
+ * Cookie banner feeding Google Consent Mode v2, basic mode (see lib/consent.ts):
+ * Google Tag Manager is loaded only once the visitor allows analytics or
+ * marketing, and withdrawing clears Google's cookies. Shown on
  * the first visit until the visitor chooses; "Cookie settings" in the footer
  * opens it again so consent can be withdrawn at any time. "Reject" sits next
  * to "Accept" with equal weight, as the Polish DPA (UODO) expects.
@@ -32,7 +41,7 @@ const COPY = {
     analytics: "Analityczne",
     analyticsNote: "statystyki odwiedzin",
     marketing: "Marketingowe",
-    marketingNote: "pomiar i dopasowanie reklam Google",
+    marketingNote: "pomiar i dopasowanie reklam Google, mapa Google",
   },
   en: {
     title: "Cookies",
@@ -46,11 +55,9 @@ const COPY = {
     analytics: "Analytics",
     analyticsNote: "visit statistics",
     marketing: "Marketing",
-    marketingNote: "Google ads measurement and personalisation",
+    marketingNote: "Google ads measurement and personalisation, Google map",
   },
 } as const;
-
-const SAVED_EVENT = "nct:consent-saved";
 
 function readStoredRaw(): string | null {
   try {
@@ -70,24 +77,15 @@ function parse(raw: string | null): ConsentChoice | null {
 
 function subscribeStored(cb: () => void) {
   window.addEventListener("storage", cb);
-  window.addEventListener(SAVED_EVENT, cb);
+  window.addEventListener(CONSENT_SAVED_EVENT, cb);
   return () => {
     window.removeEventListener("storage", cb);
-    window.removeEventListener(SAVED_EVENT, cb);
+    window.removeEventListener(CONSENT_SAVED_EVENT, cb);
   };
 }
 
-/** The served language, from <html lang> — "en" during server rendering. */
-function useLang(): "pl" | "en" {
-  return useSyncExternalStore(
-    () => () => {},
-    () => (document.documentElement.lang === "pl" ? "pl" : "en"),
-    () => "en"
-  );
-}
-
-export default function CookieBanner() {
-  const lang = useLang();
+/** `lang` is the served language, from the server — never a flash of English. */
+export default function CookieBanner({ lang }: { lang: "pl" | "en" }) {
   // "pending" on the server and in the first client render, so the banner
   // never flashes for a visitor who already chose; null = not chosen yet.
   const storedRaw = useSyncExternalStore(subscribeStored, readStoredRaw, () => "pending");
@@ -108,6 +106,11 @@ export default function CookieBanner() {
   const open = reopened || storedRaw === null;
 
   function save(next: ConsentChoice) {
+    const prev = readConsent();
+    const withdrawn = {
+      analytics: Boolean(prev?.analytics && !next.analytics),
+      marketing: Boolean(prev?.marketing && !next.marketing),
+    };
     try {
       localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(next));
     } catch {
@@ -115,7 +118,18 @@ export default function CookieBanner() {
     }
     gtag("consent", "update", consentSignals(next));
     pushDataLayer({ event: "consent_update", consent_analytics: next.analytics, consent_marketing: next.marketing });
-    window.dispatchEvent(new Event(SAVED_EVENT));
+    if (withdrawn.analytics || withdrawn.marketing) clearGoogleCookies(withdrawn);
+    // A running container can't be unloaded, and Google's tags may still send
+    // cookieless pings under "denied". So withdrawing anything on a page where
+    // GTM runs reloads it: from then on the container starts only if some
+    // consent remains (Anthony 2026-12-15 — nothing sent after withdrawal,
+    // even without leaving the page).
+    if ((withdrawn.analytics || withdrawn.marketing) && gtmLoaded()) {
+      location.reload();
+      return;
+    }
+    if (allowsTags(next)) loadGtm();
+    window.dispatchEvent(new Event(CONSENT_SAVED_EVENT));
     setChoice(next);
     setReopened(false);
     setDetailed(false);
@@ -137,7 +151,12 @@ export default function CookieBanner() {
       <p id="cookie-banner-title" className="font-fraunces font-bold text-lg md:text-xl">
         {t.title}
       </p>
-      <p className="font-inter text-sm text-union-white/80 leading-relaxed">{t.body}</p>
+      <p className="font-inter text-sm text-union-white/80 leading-relaxed">
+        {t.body}{" "}
+        <a href={privacyHref(lang)} className="underline underline-offset-2 hover:text-union-white">
+          {PRIVACY_LINK_LABEL[lang]}
+        </a>
+      </p>
 
       {detailed && (
         <div className="flex flex-col gap-3 font-inter text-sm">
@@ -209,9 +228,10 @@ export default function CookieBanner() {
   );
 }
 
-/** Footer link that reopens the banner, so consent can be changed or withdrawn. */
-export function CookieSettingsLink() {
-  const lang = useLang();
+/** Footer link that reopens the banner, so consent can be changed or withdrawn.
+    The language comes from the page (server-rendered) rather than <html lang>,
+    so the Polish label is in the HTML from the first paint (Anthony 2026-12-13). */
+export function CookieSettingsLink({ lang }: { lang: "pl" | "en" }) {
   return (
     <button
       type="button"

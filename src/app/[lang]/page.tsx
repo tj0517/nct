@@ -72,7 +72,7 @@ export default async function Home({
           </PricingAnimated>
         </div>
         <div id="testimonials" className="w-full scroll-mt-20">
-          <Testimonials dict={dict.testimonials} />
+          <Testimonials dict={dict.testimonials} lang={lang as Locale} />
         </div>
         <div className="max-w-[1440px] mx-auto w-full mt-8 md:mt-16">
           <AnimatedSection direction="up">
@@ -86,7 +86,7 @@ export default async function Home({
         </AnimatedSection>
       </SectionBgReveal>
       <AnimatedSection direction="up" delay={0.1}>
-        <Footer dict={dict.footer} site={dict.site} />
+        <Footer dict={dict.footer} site={dict.site} lang={lang as Locale} />
       </AnimatedSection>
     </>
   );

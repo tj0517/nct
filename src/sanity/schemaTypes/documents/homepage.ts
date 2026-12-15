@@ -57,6 +57,13 @@ export const homepage = defineType({
         defineField({ name: "heading", title: "Heading", type: "localizedString" }),
         defineField({ name: "body", title: "Body", type: "localizedText" }),
         defineField({ name: "cta", title: "Button text", type: "localizedString" }),
+        defineField({
+          name: "image",
+          title: "Photo",
+          description: "Leave empty to keep the current photo.",
+          type: "image",
+          options: { hotspot: true },
+        }),
         defineField({ name: "imageAlt", title: "Photo description", type: "localizedString" }),
         defineField({
           name: "video",

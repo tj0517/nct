@@ -1,5 +1,7 @@
 import Image from "next/image";
 import SectionLabel from "./SectionLabel";
+import type { Locale } from "@/dictionaries";
+import { formatQuote } from "@/lib/quote";
 
 interface Testimonial {
   quote: string;
@@ -14,11 +16,11 @@ interface TestimonialsDict {
   list: Testimonial[];
 }
 
-function TestimonialCard({ t }: { t: Testimonial }) {
+function TestimonialCard({ t, lang }: { t: Testimonial; lang: Locale }) {
   return (
     <div className="bg-second-bg border border-main/75 rounded-bl-[30px] rounded-tr-[30px] p-6 md:p-8 flex flex-col gap-5 h-full">
       <p className="font-fraunces font-normal text-base md:text-lg text-main leading-relaxed flex-1">
-        &ldquo;{t.quote}&rdquo;
+        {formatQuote(t.quote, lang)}
       </p>
       <div className="flex items-center gap-3">
         <div className={`relative size-20 md:size-24 rounded-full overflow-hidden shrink-0 flex items-center justify-center ${t.image ? "bg-second-bg" : "bg-second-bg border-2 border-main/30"}`}>
@@ -47,7 +49,7 @@ function TestimonialCard({ t }: { t: Testimonial }) {
   );
 }
 
-export default function Testimonials({ dict }: { dict: TestimonialsDict }) {
+export default function Testimonials({ dict, lang }: { dict: TestimonialsDict; lang: Locale }) {
   return (
     <section className="py-10 md:py-20 w-full bg-main-bg">
       <div className="max-w-[1440px] mx-auto px-5 md:px-16 flex flex-col gap-8 md:gap-12">
@@ -60,7 +62,7 @@ export default function Testimonials({ dict }: { dict: TestimonialsDict }) {
               key={t.author}
               className="min-w-0 flex-1 hover:flex-[1.4] transition-[flex-grow] duration-500 ease-out"
             >
-              <TestimonialCard t={t} />
+              <TestimonialCard t={t} lang={lang} />
             </div>
           ))}
         </div>
@@ -68,7 +70,7 @@ export default function Testimonials({ dict }: { dict: TestimonialsDict }) {
         {/* Mobile/tablet: stacked vertically */}
         <div className="lg:hidden flex flex-col gap-6">
           {dict.list.map((t) => (
-            <TestimonialCard key={t.author} t={t} />
+            <TestimonialCard key={t.author} t={t} lang={lang} />
           ))}
         </div>
   </div>

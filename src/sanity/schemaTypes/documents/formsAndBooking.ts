@@ -52,7 +52,10 @@ export const formsAndBooking = defineType({
           title: "Message field",
           type: "localizedString",
         }),
-        defineField({ name: "consent", title: "Consent text", type: "localizedText" }),
+        // The consent box was removed (Anthony 2026-12-14) — the note under the
+        // form is fixed legal text in lib/privacy-policy.ts. Hidden, not deleted,
+        // so the stored text doesn't show up as an unknown field.
+        defineField({ name: "consent", title: "Consent text", type: "localizedText", hidden: true }),
         defineField({ name: "submitCta", title: "Submit button", type: "localizedString" }),
       ],
     }),

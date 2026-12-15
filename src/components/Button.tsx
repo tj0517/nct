@@ -51,8 +51,11 @@ export default function Button({
         className={`absolute inset-0 rounded-bl-[25px] rounded-tr-[25px] ${fillClasses[variant]} origin-bottom-left scale-0 transition-transform duration-500 ease-[cubic-bezier(.19,1,.22,1)] group-hover:scale-100`}
       />
 
-      {/* Label container — clips the sliding text */}
-      <span className="relative z-10 overflow-hidden block h-[1.2em] leading-[1.2em] whitespace-nowrap">
+      {/* Label container — clips the sliding text. Android in-app browsers
+          (Instagram) enlarge the text but not this em-sized box, which cut the
+          label off at the bottom; --text-zoom (lib/text-zoom.ts) grows the box
+          to match. 1 everywhere else (Anthony 2026-12-15). */}
+      <span className="relative z-10 overflow-hidden block h-[calc(1.2em*var(--text-zoom,1))] leading-[1.2em] whitespace-nowrap">
         {/* First label — visible, slides up & out on hover */}
         <span
           className={`block transition-transform duration-500 ease-[cubic-bezier(.19,1,.22,1)] group-hover:-translate-y-full ${hoverTextClasses[variant]}`}

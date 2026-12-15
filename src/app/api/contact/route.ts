@@ -15,7 +15,6 @@ const ContactSchema = z.object({
   phone: z.string().trim().max(30).optional().default(""),
   // Optional, and labelled as such in the form — Anthony 2026-10-14.
   message: z.string().trim().max(5000).optional().default(""),
-  consent: z.literal(true),
 });
 
 const FROM_ADDRESS = "A Nice Cup of Tea <contact@anicecupoftea.pl>";

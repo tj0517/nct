@@ -1,14 +1,27 @@
 import type { Metadata } from "next";
 import { servedLocale } from "@/lib/locale-content";
+import { localePath } from "@/lib/locale-path";
 import { getPolishLive } from "@/lib/polish-live";
 import type { Locale } from "@/dictionaries";
 
 /**
- * `alternates.canonical` + `robots` for a page, driven entirely by the
- * "Polish version live" switch in Sanity (see locale-content.ts):
- * - the locale actually serving the content → canonical to itself, indexable
+ * The public address of a page in a locale — the same one the navigation
+ * links to (localePath): "/business" for Polish while it is live, "/en/business"
+ * for English. The home page is "/" or "/en", never an empty string.
+ */
+export function publicPath(locale: Locale, path: string, polishLive: boolean): string {
+  return localePath(path, locale, polishLive) || "/";
+}
+
+/**
+ * `alternates` (canonical + hreflang) + `robots` for a page, driven entirely by
+ * the "Polish version live" switch in Sanity (see locale-content.ts):
+ * - the locale actually serving the content → canonical to its public address
+ *   (the one in the navigation and sitemap), indexable
  * - any other locale ("pl" while the switch is off) → canonical to the serving locale's
  *   address, `noindex` so Google doesn't treat it as a duplicate
+ * - while both languages are live, each page names its pair with hreflang, and
+ *   the unprefixed Polish address doubles as x-default (Anthony 2026-12-13).
  *
  * `path` is the unprefixed page path, e.g. "" for the home page or "/adults".
  */
@@ -16,10 +29,15 @@ export async function localeMetadata(
   locale: Locale,
   path: string
 ): Promise<Pick<Metadata, "alternates" | "robots">> {
-  const canonicalLocale = servedLocale(locale, await getPolishLive());
+  const polishLive = await getPolishLive();
+  const canonicalLocale = servedLocale(locale, polishLive) as Locale;
   const metadata: Pick<Metadata, "alternates" | "robots"> = {
-    alternates: { canonical: `/${canonicalLocale}${path}` },
+    alternates: { canonical: publicPath(canonicalLocale, path, polishLive) },
   };
+  if (polishLive) {
+    const pl = publicPath("pl", path, polishLive);
+    metadata.alternates!.languages = { pl, en: publicPath("en", path, polishLive), "x-default": pl };
+  }
   if (locale !== canonicalLocale) {
     metadata.robots = { index: false };
   }

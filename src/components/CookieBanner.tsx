@@ -10,7 +10,9 @@ import {
   clearGoogleCookies,
   consentSignals,
   gtag,
+  gtmLoaded,
   loadGtm,
+  readConsent,
   pushDataLayer,
   type ConsentChoice,
 } from "@/lib/consent";
@@ -104,6 +106,11 @@ export default function CookieBanner({ lang }: { lang: "pl" | "en" }) {
   const open = reopened || storedRaw === null;
 
   function save(next: ConsentChoice) {
+    const prev = readConsent();
+    const withdrawn = {
+      analytics: Boolean(prev?.analytics && !next.analytics),
+      marketing: Boolean(prev?.marketing && !next.marketing),
+    };
     try {
       localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(next));
     } catch {
@@ -111,13 +118,17 @@ export default function CookieBanner({ lang }: { lang: "pl" | "en" }) {
     }
     gtag("consent", "update", consentSignals(next));
     pushDataLayer({ event: "consent_update", consent_analytics: next.analytics, consent_marketing: next.marketing });
-    if (allowsTags(next)) {
-      loadGtm();
-    } else {
-      // Tags already loaded on this page now see "denied"; the container is
-      // not loaded again on the next one.
-      clearGoogleCookies();
+    if (withdrawn.analytics || withdrawn.marketing) clearGoogleCookies(withdrawn);
+    // A running container can't be unloaded, and Google's tags may still send
+    // cookieless pings under "denied". So withdrawing anything on a page where
+    // GTM runs reloads it: from then on the container starts only if some
+    // consent remains (Anthony 2026-12-15 — nothing sent after withdrawal,
+    // even without leaving the page).
+    if ((withdrawn.analytics || withdrawn.marketing) && gtmLoaded()) {
+      location.reload();
+      return;
     }
+    if (allowsTags(next)) loadGtm();
     window.dispatchEvent(new Event(CONSENT_SAVED_EVENT));
     setChoice(next);
     setReopened(false);

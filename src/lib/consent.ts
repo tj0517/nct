@@ -96,16 +96,22 @@ export function loadGtm() {
   new Function(GTM_LOADER)();
 }
 
+/** Whether the container is running on this page (loaded by the head script or loadGtm). */
+export const gtmLoaded = () => Boolean((window as Window & { __nctGtm?: number }).__nctGtm);
+
 /**
- * Removes the cookies Google's tags set (_ga, _ga_<id>, _gid, _gcl_*), on this
- * host and on the parent domain, so withdrawing consent leaves nothing behind.
+ * Removes the cookies Google's tags set, on this host and on the parent
+ * domain, so withdrawing consent leaves nothing behind: analytics (_ga,
+ * _ga_<id>, _gid, _gat) and/or advertising (_gcl_*), whichever was withdrawn.
  */
-export function clearGoogleCookies() {
+export function clearGoogleCookies(which: ConsentChoice = { analytics: true, marketing: true }) {
   const host = location.hostname;
   const domains = ["", host, `.${host}`, `.${host.split(".").slice(-2).join(".")}`];
   for (const pair of document.cookie.split(";")) {
     const name = pair.split("=")[0].trim();
-    if (!/^(_ga|_gid|_gat|_gcl_)/.test(name)) continue;
+    const analytics = /^(_ga|_gid|_gat)/.test(name);
+    const marketing = name.startsWith("_gcl_");
+    if (!(analytics && which.analytics) && !(marketing && which.marketing)) continue;
     for (const domain of domains) {
       document.cookie = `${name}=; Max-Age=0; path=/${domain ? `; domain=${domain}` : ""}`;
     }
